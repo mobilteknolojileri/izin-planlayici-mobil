@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Enable with: git config core.hooksPath .githooks
+# Fast checks on staged files only. The slow ones run in pre-push and CI.
 set -euo pipefail
 root="$(git rev-parse --show-toplevel)"
 bash "$root/tools/checks/forbidden_files.sh"
-bash "$root/tools/checks/generated_fresh.sh"
-bash "$root/tools/checks/quality.sh"
+bash "$root/tools/checks/format_staged.sh"

@@ -103,7 +103,8 @@ tools/                          # proje script'leri (mumu.sh, merge_arb.dart, ch
 
 ## Kalite kapıları
 
-- `.githooks/pre-commit`: gizli dosya ve büyük dosya kontrolü, kod üretimi ve ARB güncelliği, format, analyze, test.
+- `.githooks/pre-commit`: stage'deki dosyalarda gizli dosya, büyük dosya ve format kontrolü.
+- `.githooks/pre-push`: kod üretimi ve ARB güncelliği, analyze ve test. Bu kontroller push'ta çalışır, çünkü her commit'te çalışınca commit dakikalarca sürer. Çalışma klasörünü okudukları için `lib` altındaki commit'lenmemiş değişiklik push'u durdurabilir.
 - `.githooks/commit-msg`: tek satır Conventional Commits (English, en fazla 72 karakter, tipler: feat, fix, docs, test, refactor, perf, build, ci, chore, revert). Body, footer, `Co-authored-by` ve yapay zekâ imzası reddedilir.
 - Kontroller `tools/checks/` altındaki script'lerdedir. Hook'lar ve CI aynı script'leri çağırır, böylece `--no-verify` ile atlanan kural CI'da yakalanır.
 - CI: format, `flutter analyze --fatal-infos`, kod üretimi ve ARB güncelliği, `flutter test`, debug APK build, commit mesajı ve dosya kuralları.

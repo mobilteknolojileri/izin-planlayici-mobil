@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Enable with: git config core.hooksPath .githooks
+# Slow checks before code leaves the machine. They read the working tree, so
+# uncommitted changes under lib can fail the push.
+set -euo pipefail
+root="$(git rev-parse --show-toplevel)"
+bash "$root/tools/checks/generated_fresh.sh"
+bash "$root/tools/checks/quality.sh"

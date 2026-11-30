@@ -52,4 +52,4 @@ flutter analyze --fatal-infos
 flutter test
 ```
 
-Hook'lar bu adımları her commit'te çalıştırır.
+Hook'lar format kontrolünü her commit'te, analyze ve testleri her push'ta çalıştırır.

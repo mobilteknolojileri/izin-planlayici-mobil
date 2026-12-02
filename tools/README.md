@@ -71,5 +71,5 @@ Günlük akış:
 - `ui` çıktısı HTML karakterlerini korur. Adında `&` olan takas `"Fae &amp; Flame: Romantasy Color"` diye aranır.
 - Eski kanıtı onaylanmamış takas, en eski bekleyen günle açılır. Onaylar bitmeden bugünün yükleme butonu görünmez.
 - "Become a tester" adımından hemen sonra Play'in Install butonu bazen tepki vermez. `install_app` bu yüzden önce Play Store'u kapatır.
-- Ortakların uygulamalarına erişilebilirlik gibi geniş izinler verilmez ve hesap açılmaz, çünkü cihazda Google hesabı açık. Giriş isteyen uygulamada giriş ekranının görüntüsü yüklenir.
+- Ortakların uygulamalarına erişilebilirlik gibi geniş izinler verilmez ve hesap açılmaz, çünkü cihazda Google hesabı açık. Giriş isteyen uygulamada giriş ekranının görüntüsü yüklenir. Kullanıcının onayladığı demo hesapları task 18'deki takas kurallarında yazar.
 - TheClosedTest bir uygulama için en fazla 12 takas kabul eder. Kontenjan dolunca yeni istekte "Capacity Reached" yazar.

@@ -46,22 +46,23 @@ Fonksiyonlar:
 
 - `tct_time`: Bilgisayarın saatini yazar. Takas günü Türkiye saatiyle 21:30'da kapanır.
 - `tct_tests`: TheClosedTest'i Tests sekmesinde açar, günün özetini ve takas kartlarını yazar.
-- `open_tct_task "<ad>"`: Takası Tests sekmesindeki tam adıyla açar.
+- `open_tct_task "<ad>"`: Takası Tests sekmesindeki adının başıyla açar, örneğin `"減価償却計算"`.
 - `show_partner_proof dosya.png`: Ortağın bekleyen kanıtına kaydırır ve ekran görüntüsünü bilgisayara kaydeder.
 - `accept_proof`: Ekrandaki ortak kanıtını onaylar.
 - `proof <ad>`: Ekranı cihazda `/sdcard/DCIM/TCT/<ad>.png` olarak kaydeder.
 - `upload_here "<not>"`: En yeni görseli bugünün kanıtı olarak notla yükler. Nottaki boşluklar `%s` yazılır.
-- `join_test <pkg>`: Chrome'da ortağın kapalı testine katılır.
+- `join_test <pkg>`: Chrome'da ortağın kapalı testine katılır ve "You are a tester" yazısını doğrular. Sayfayı `chrome_eval.py` ile DevTools üzerinden okur.
 - `install_app <pkg>`: Play Store'u yeniden başlatıp kurulumu başlatır.
 
 Günlük akış:
 
 1. `tct_time` ile saate bakılır.
 2. `tct_tests` ile bekleyen takaslar listelenir.
-3. Her takasta ortağın uygulaması `launch <pkg>` ile açılır, bir özelliği kullanılır ve ekran `proof <ad>` ile kaydedilir.
-4. Takas `open_tct_task "<ad>"` ile açılır. "You need to approve" yazıyorsa kanıta `show_partner_proof` ile bakılır, gerçek kullanım varsa `accept_proof` çalıştırılır. Bu adım bekleyen her gün için tekrarlanır.
-5. Kanıt `upload_here "<not>"` ile yüklenir.
-6. Sonda `tct_tests` çıktısındaki "Completed Today" sayısı aktif takas sayısına eşit olmalıdır.
+3. Kartlardaki her takasın paketi `pm list packages -3` çıktısıyla karşılaştırılır. Paket adı, takas açılınca uygulama adının altında görünür. Kurulu olmayan takasta `join_test <pkg>` ve `install_app <pkg>` çalıştırılır, çünkü oturumlar arasında kabul edilen takasın uygulaması kurulu olmaz.
+4. Her takasta ortağın uygulaması `launch <pkg>` ile açılır, bir özelliği kullanılır ve ekran `proof <ad>` ile kaydedilir.
+5. Takas `open_tct_task "<ad>"` ile açılır. "You need to approve" yazıyorsa kanıta `show_partner_proof` ile bakılır, gerçek kullanım varsa `accept_proof` çalıştırılır. Bu adım bekleyen her gün için tekrarlanır.
+6. Kanıt `upload_here "<not>"` ile yüklenir.
+7. Sonda `tct_tests` çıktısındaki "Completed Today" sayısı aktif takas sayısına eşit olmalıdır.
 
 ### Tuzaklar
 
@@ -69,7 +70,9 @@ Günlük akış:
 - Kanıtlar `/sdcard/DCIM/TCT` altına kaydedilir, çünkü `/sdcard/Pictures` MuMu'nun paylaşılan klasörüdür ve yazmayı reddeder.
 - `proof`, `upload_here`'den hemen önce çalıştırılır, çünkü fotoğraf seçici en yeni görseli başa koyar ve `upload_here` ilk görseli seçer.
 - `ui` çıktısı HTML karakterlerini korur. Adında `&` olan takas `"Fae &amp; Flame: Romantasy Color"` diye aranır.
+- Chrome 158'den beri sayfa içeriği `ui` çıktısında görünmez, sadece `Web View` yazar. Web sayfası `chrome_eval.py` ile DevTools üzerinden okunur. Port adb'ye seçtirilir, çünkü 9222 portunu bilgisayardaki Play Console Chrome'u kullanır.
+- Notta parantez kullanılmaz, çünkü `input text` cihazın shell'inde çalışır ve parantez görünce hata verir. Kanıt yine yüklenir ama not boş kalır.
 - Eski kanıtı onaylanmamış takas, en eski bekleyen günle açılır. Onaylar bitmeden bugünün yükleme butonu görünmez.
 - "Become a tester" adımından hemen sonra Play'in Install butonu bazen tepki vermez. `install_app` bu yüzden önce Play Store'u kapatır.
-- Ortakların uygulamalarına erişilebilirlik gibi geniş izinler verilmez ve hesap açılmaz, çünkü cihazda Google hesabı açık. Giriş isteyen uygulamada giriş ekranının görüntüsü yüklenir. Kullanıcının onayladığı demo hesapları task 18'deki takas kurallarında yazar.
+- Ortakların uygulamalarına erişilebilirlik gibi geniş izinler verilmez ve hesap açılmaz, çünkü cihazda Google hesabı açık. Giriş isteyen uygulamada giriş ekranının görüntüsü yüklenir. Kullanıcının onayladığı demo hesapları task 18'deki takas kurallarında yazar. Şifre kaydetme ve Play Games profili önerileri de kapatılır.
 - TheClosedTest bir uygulama için en fazla 12 takas kabul eder. Kontenjan dolunca yeni istekte "Capacity Reached" yazar.

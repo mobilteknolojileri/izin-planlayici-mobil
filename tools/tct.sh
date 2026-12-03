@@ -3,6 +3,9 @@
 # Details and pitfalls: tools/README.md
 source "$(dirname "${BASH_SOURCE[0]}")/mumu.sh"
 
+# Windows form (C:/...), because MSYS_NO_PATHCONV=1 stops Git Bash from
+# translating /c/... for the Windows Python.
+TCT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -W)
 TCT_PKG=com.theneerajsec.theclosedtest
 TCT_PROOF_DIR=/sdcard/DCIM/TCT   # /sdcard/Pictures is a MuMu shared folder and rejects writes
 
@@ -18,20 +21,32 @@ proof() {
   adbs shell "mkdir -p $TCT_PROOF_DIR; screencap -p $TCT_PROOF_DIR/$1.png; am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file://$TCT_PROOF_DIR/$1.png >/dev/null"
 }
 
+# Restarts TheClosedTest on the Tests tab. The tab bar ignores taps while the
+# app is still loading, so the tap is repeated until the tab shows.
+tct_open_tests() {
+  adbs shell am force-stop "$TCT_PKG"; launch "$TCT_PKG"
+  local i
+  for i in 1 2 3 4 5 6; do
+    sleep 2; tap 535 1508 1
+    ui 2>/dev/null | grep -q "Time Until Reset" && return 0
+  done
+  echo "Tests tab did not open"; return 1
+}
+
 # Restarts TheClosedTest on the Tests tab and prints the day summary.
 tct_tests() {
-  adbs shell am force-stop "$TCT_PKG"; launch "$TCT_PKG"; sleep 4; tap 535 1508 2
+  tct_open_tests || return 1
   ui 2>/dev/null | grep -E 'Pending Today|Completed Today|^[0-9]+,424 [0-9]+$|\*  \|.*Day [0-9]+ of 14'
 }
 
-# Opens a swap by its full app name as shown on the Tests tab, e.g.
-# "Fae &amp; Flame: Romantasy Color" (ui() keeps HTML entities).
+# Opens a swap by the start of its app name as shown on the Tests tab, e.g.
+# "Fae &amp; Flame" (ui() keeps HTML entities) or "減価償却計算".
 open_tct_task() {
-  adbs shell am force-stop "$TCT_PKG"; launch "$TCT_PKG"; sleep 4; tap 535 1508 2
+  tct_open_tests || return 1
   local i out c y
   for i in 1 2 3 4; do
     out=$(ui 2>/dev/null)
-    c=$(echo "$out" | grep -F "*  | $1," | head -1 | cut -d' ' -f1 | tr -d '*')
+    c=$(echo "$out" | grep -F "*  | $1" | head -1 | cut -d' ' -f1 | tr -d '*')
     y=${c#*,}
     # Cards below y=1420 sit under the floating tab bar.
     if [ -n "$c" ] && [ "$y" -lt 1420 ]; then tap "${c%,*}" "$y" 3; return 0; fi
@@ -87,20 +102,29 @@ upload_here() {
 }
 
 # Joins a partner's closed test in Chrome. Without this Google does not count
-# us as their tester.
+# us as their tester. Chrome 158 hides page content from uiautomator, so the
+# page is read and clicked through DevTools (chrome_eval.py). adb picks a free
+# port because 9222 belongs to the Play Console Chrome on the PC.
 join_test() {
-  adbs shell am start -a android.intent.action.VIEW -d "https://play.google.com/apps/testing/$1" com.android.chrome >/dev/null
-  local i out c
-  for i in 1 2 3 4 5 6; do
-    sleep 4; out=$(ui 2>/dev/null)
-    echo "$out" | grep -q -E "Become a tester|You are a tester" && break
+  local url="play.google.com/apps/testing/$1" port i r out=""
+  adbs shell am start -a android.intent.action.VIEW -d "https://$url" com.android.chrome >/dev/null
+  port=$(adbs forward tcp:0 localabstract:chrome_devtools_remote) || { echo "$1 -> no DevTools socket"; return 1; }
+  # Exact match, because "Leave the program" is the same kind of button.
+  local js="(() => {
+    if (document.body.innerText.includes('You are a tester')) return 'You are a tester';
+    const b = [...document.querySelectorAll('input, button')]
+      .find(e => (e.value || e.innerText || '').trim() === 'Become a tester');
+    if (b) { b.click(); return 'clicked Become a tester'; }
+    return 'page loading';
+  })()"
+  for i in 1 2 3 4 5 6 7 8; do
+    sleep 3
+    r=$(python -I "$TCT_DIR/chrome_eval.py" "$port" "$url" "$js" 2>/dev/null) && out=$r
+    [ "$out" = "You are a tester" ] && break
   done
-  c=$(coord "$out" "Become a tester")
-  if [ -n "$c" ]; then
-    tap "${c%,*}" "${c#*,}" 1
-    for i in 1 2 3 4 5; do sleep 3; out=$(ui 2>/dev/null); echo "$out" | grep -q "You are a tester" && break; done
-  fi
-  echo "$1 -> $(echo "$out" | grep -o -m1 -E "You are a tester|Become a tester")"
+  adbs forward --remove "tcp:$port"
+  echo "$1 -> ${out:-page not found}"
+  [ "$out" = "You are a tester" ]
 }
 
 # Starts a Play install. Play is restarted first because right after joining

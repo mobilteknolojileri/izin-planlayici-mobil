@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:izin_planla/domain/models/models.dart';
 import 'package:izin_planla/l10n/gen/app_localizations.dart';
+import 'package:izin_planla/ui/core/decimal_comma_formatter.dart';
 import 'package:izin_planla/ui/core/theme/app_spacing.dart';
 import 'package:izin_planla/ui/core/widgets/primary_button.dart';
 import 'package:izin_planla/ui/core/widgets/undo_snack_bar.dart';
@@ -30,6 +30,8 @@ class OvertimeSheet extends ConsumerStatefulWidget {
     OvertimeRecord? record,
   }) => showModalBottomSheet<void>(
     context: context,
+    // The tab's own navigator lies under the glass tab bar.
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
@@ -127,9 +129,7 @@ class _OvertimeSheetState extends ConsumerState<OvertimeSheet> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp('[0-9,]')),
-                ],
+                inputFormatters: const [DecimalCommaFormatter()],
                 decoration: InputDecoration(
                   errorText: _showErrors && !viewModel.isValidHours(_hours)
                       ? l10n.leavesOvertimeHoursError

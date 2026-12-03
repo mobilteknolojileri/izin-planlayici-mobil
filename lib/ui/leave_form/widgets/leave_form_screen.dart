@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:izin_planla/domain/models/models.dart';
 import 'package:izin_planla/l10n/gen/app_localizations.dart';
 import 'package:izin_planla/routing/routes.dart';
+import 'package:izin_planla/ui/core/decimal_comma_formatter.dart';
 import 'package:izin_planla/ui/core/theme/app_radius.dart';
 import 'package:izin_planla/ui/core/theme/app_spacing.dart';
 import 'package:izin_planla/ui/core/theme/color_groups.dart';
@@ -363,9 +363,7 @@ class _Form extends StatelessWidget {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp('[0-9,]')),
-                ],
+                inputFormatters: const [DecimalCommaFormatter()],
                 decoration: InputDecoration(
                   errorText: state.hoursTooMany
                       ? l10n.leaveFormHoursTooMany(state.dailyHours)

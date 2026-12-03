@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:izin_planla/l10n/gen/app_localizations.dart';
+import 'package:izin_planla/ui/core/decimal_comma_formatter.dart';
 import 'package:izin_planla/ui/core/theme/app_spacing.dart';
 import 'package:izin_planla/ui/core/widgets/info_tip.dart';
 import 'package:izin_planla/ui/people/view_models/profile_draft.dart';
@@ -180,9 +181,10 @@ class _NumberField extends StatelessWidget {
         initialValue: value,
         keyboardType: TextInputType.numberWithOptions(decimal: !whole),
         inputFormatters: [
-          FilteringTextInputFormatter.allow(
-            whole ? RegExp('[0-9]') : RegExp('[0-9,]'),
-          ),
+          if (whole)
+            FilteringTextInputFormatter.digitsOnly
+          else
+            const DecimalCommaFormatter(),
         ],
         decoration: InputDecoration(
           hintText: hint,

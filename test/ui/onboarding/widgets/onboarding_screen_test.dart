@@ -181,6 +181,20 @@ void main() {
     expect(button(tester).onPressed, isNull);
   });
 
+  testWidgets('a point in the advanced part is the decimal comma', (
+    tester,
+  ) async {
+    final container = await pump(tester);
+    await answerAll(tester, container);
+    await tester.tap(find.text('Gelişmiş (isteğe bağlı)'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).at(3), '4.5');
+    await tester.pumpAndSettle();
+    expect(find.text('4,5'), findsOneWidget);
+    expect(find.text('Sayı yaz, örneğin 4 veya 4,5.'), findsNothing);
+    expect(button(tester).onPressed, isNotNull);
+  });
+
   final scalers = <String, TextScaler>{
     'x2 linear': const TextScaler.linear(2),
     'x2 android': const AndroidNonlinear200(),

@@ -196,6 +196,16 @@ void main() {
     expect(find.text('Yıllık izninden 2 saat düşülecek.'), findsOneWidget);
   });
 
+  testWidgets('a point in the hours is the decimal comma', (tester) async {
+    await pump(tester, screen: week);
+    await tester.tap(find.text('Saatlik'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, '1.5');
+    await tester.pumpAndSettle();
+    expect(find.text('1,5'), findsOneWidget);
+    expect(find.text('Yıllık izninden 1,5 saat düşülecek.'), findsOneWidget);
+  });
+
   testWidgets('an "other" leave needs a name', (tester) async {
     await pump(tester, screen: week);
     await tester.tap(find.text('Yıllık izin'));

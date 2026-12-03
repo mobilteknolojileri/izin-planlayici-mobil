@@ -207,6 +207,8 @@ class _Filters extends StatelessWidget {
     required String Function(T value) label,
   }) => showModalBottomSheet<T>(
     context: context,
+    // The tab's own navigator lies under the glass tab bar.
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,

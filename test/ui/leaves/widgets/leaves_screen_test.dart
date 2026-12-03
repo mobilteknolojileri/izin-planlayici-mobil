@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:izin_planla/app.dart';
 import 'package:izin_planla/config/dependencies.dart';
 import 'package:izin_planla/data/fakes/fake_leave_repository.dart';
 import 'package:izin_planla/data/fakes/fake_overtime_repository.dart';
@@ -10,6 +11,7 @@ import 'package:izin_planla/data/fakes/sample_data.dart';
 import 'package:izin_planla/domain/models/models.dart';
 import 'package:izin_planla/l10n/gen/app_localizations.dart';
 import 'package:izin_planla/ui/core/theme/app_theme.dart';
+import 'package:izin_planla/ui/core/widgets/app_tab_bar.dart';
 import 'package:izin_planla/ui/core/widgets/empty_state.dart';
 import 'package:izin_planla/ui/leaves/view_models/leaves_view_model.dart';
 import 'package:izin_planla/ui/leaves/widgets/leaves_screen.dart';
@@ -247,6 +249,71 @@ void main() {
     await tester.tap(find.text('Geri al'));
     await tester.pumpAndSettle();
     expect(find.text('2,5 saat'), findsOneWidget);
+  });
+
+  testWidgets('a point in the overtime hours is the decimal comma', (
+    tester,
+  ) async {
+    await pump(tester);
+    await openHours(tester);
+    await tester.tap(find.text('Fazla mesai ekle'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find
+          .descendant(
+            of: find.byType(OvertimeSheet),
+            matching: find.byType(TextFormField),
+          )
+          .first,
+      '1.5',
+    );
+    await tester.pump();
+    expect(find.text('1,5'), findsOneWidget);
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(find.text('1,5 saat'), findsOneWidget);
+  });
+
+  // Sheets opened from a tab once used the tab's navigator, so the glass tab
+  // bar stayed on top of them and took the taps meant for their buttons.
+  testWidgets('sheets opened from the tab cover the tab bar', (tester) async {
+    tester.view
+      ..physicalSize = const Size(412, 915)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final container = ProviderContainer(
+      overrides: withFakeDependencies([
+        leavesViewModelProvider.overrideWith(
+          () => LeavesViewModel(clock: _now),
+        ),
+        leaveRepositoryProvider.overrideWithValue(leaves),
+        overtimeRepositoryProvider.overrideWithValue(overtime),
+      ]),
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const App()),
+    );
+    await tester.pumpAndSettle();
+    final tabBar = find.byType(AppTabBar);
+    // The glass tab bar draws each label twice, plain and in the lens.
+    await tester.tap(
+      find.descendant(of: tabBar, matching: find.text('İzinlerim')).first,
+    );
+    await tester.pumpAndSettle();
+    expect(tabBar.hitTestable(), findsOneWidget);
+
+    await tester.tap(find.text('Yıl: 2026'));
+    await tester.pumpAndSettle();
+    expect(tabBar.hitTestable(), findsNothing);
+    await tester.tap(find.text('2026'));
+    await tester.pumpAndSettle();
+
+    await openHours(tester);
+    await tester.tap(find.text('Fazla mesai ekle'));
+    await tester.pumpAndSettle();
+    expect(tabBar.hitTestable(), findsNothing);
+    expect(find.text('Kaydet').hitTestable(), findsOneWidget);
   });
 
   final scalers = <String, TextScaler>{

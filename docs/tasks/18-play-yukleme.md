@@ -2,13 +2,13 @@
 
 Bağımlılık: 17.
 
-Durum: kapalı test yayında, 14 günlük test süresi işliyor. Dahili testte 1.0.0 (versionCode 2), kapalı testte 1.0.0 (versionCode 4) yayında. versionCode 4 ve yenilenen `08-hakkinda.png` ekran görüntüsü 24 Kasım 2026'da yayına girdi. Test kullanıcıları `testers-community@googlegroups.com` ve TheClosedTest uygulamasının `developers-community-official@googlegroups.com` Google gruplarından gelir. Grup üyeleri teste `https://play.google.com/apps/testing/com.izinplanla.app` bağlantısıyla katılır. Kontrol paneli 10 Aralık 2026'da 12 test kullanıcısının 12 gündür kesintisiz kayıtlı olduğunu gösterdi. Sayı 12'nin altına düşmezse 14 günlük süre 12 Aralık 2026'da dolar. TheClosedTest'te aktif takas kalmadı: 5 takas tamamlandı, kalanlar test yapılmadığı için iptal edildi. Takas kuralları aşağıdaki bölümde. Mağaza girişi, uygulama içeriği beyanları ve GitHub Pages'taki gizlilik politikası tamam. Play Console'daki satıcı statüsü beyanı yapılmadı, son tarih 1 Şubat 2027. Üretim başvurusu, en az 12 test kullanıcısı 14 gün kesintisiz testte kaldıktan sonra 1.0.0 (versionCode 5) ile yapılır. Bu sürüm kapalı teste yüklenmez. Sekme ekranlarından açılan alt sayfaların sekme çubuğunun altında kalmasını ve ondalık sayılarda noktanın silinmesini düzeltir. Yüklemeden önce kod değiştiyse AAB `flutter build appbundle --release` ile yeniden derlenir. Kök `README.md` tamam, Play linki uygulama herkese açılınca eklenir.
+Durum: üretimde yayında. 1.0.0 (versionCode 5) 15 Aralık 2026'da %100 kullanıma sunuldu ve Google Play'de herkese açık. Kapalı test şartı tamamlandı, TheClosedTest takası artık yapılmaz. Satıcı statüsü beyanı yapılmadı. Beyan yapılmazsa uygulama Google Play'den kaldırılır. Beyanı sadece hesap sahibi yapabilir, son tarih 1 Şubat 2027. Play Console üretim sürümü için uçtan uca ekran önerisi gösteriyor, bu öneri yayını engellemiyor.
 
 ## Yapılacaklar
 
 1. Upload keystore `~/.keystores/izin-planla/` altında, şifreleri aynı klasördeki `key.properties` dosyasında. `android/key.properties` bu dosyanın kopyasıdır ve `.gitignore`'dadır. Klasörü şifre yöneticisine veya şifreli bir yedeğe kopyala, çünkü anahtar kaybolursa Play Console'dan upload key sıfırlama talebi açmak gerekir.
 2. `android/app/build.gradle.kts` release signing'i `key.properties`'ten okusun.
-3. `pubspec.yaml`'daki build numarası her Play yüklemesinde bir artar, çünkü Play aynı versionCode'u ikinci kez kabul etmez. Dahili test 2, kapalı test 3 ve 4 ile yüklendi. Build numarası 5, kapalı test bitince doğrudan üretime yüklenecek sürüme ayrıldı.
+3. `pubspec.yaml`'daki build numarası her Play yüklemesinde bir artar, çünkü Play aynı versionCode'u ikinci kez kabul etmez. Dahili test 2, kapalı test 3 ve 4, üretim 5 ile yüklendi. Sonraki yükleme 6 ile yapılır.
 4. Gizlilik politikasını GitHub Pages ile repo üzerinden yayınla, URL'yi Play Console'a gir.
 5. Kök `README.md`'yi tamamla: ekran görüntüleri, Play linki, CI ve lisans rozetleri.
 6. Play Console adımları için kullanıcıya tek numaralı liste hazırla:

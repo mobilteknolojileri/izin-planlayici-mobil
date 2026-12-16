@@ -5,7 +5,7 @@
 
 Türkiye'deki çalışanlar için yıllık izin hesaplama, izin takibi ve köprü tatil planlama uygulaması. Android için Flutter ile geliştiriliyor.
 
-> Google Play'de kapalı test aşamasında, henüz herkese açık değil.
+> Google Play'de yayında: [İzin Planla](https://play.google.com/store/apps/details?id=com.izinplanla.app)
 
 ## Ne yapar
 
